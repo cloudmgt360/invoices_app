@@ -1,23 +1,15 @@
 import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { isAuthenticated, type AuthRequest } from "./supabaseAuth";
 import { z } from "zod";
 import { insertProductSchema, insertCustomerSchema, insertInvoiceSchema, insertCompanySchema } from "@shared/schema";
 
-// Extend Express Request to include user
-interface AuthRequest extends Request {
-  user?: any;
-}
-
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
-
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const userWithCompany = await storage.getUserWithCompany(userId);
       
       if (!userWithCompany) {
@@ -34,7 +26,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Company setup (for first-time users)
   app.post('/api/companies', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const companyData = insertCompanySchema.parse(req.body);
       
       const company = await storage.createCompany(companyData);
@@ -43,9 +35,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.upsertUser({
         id: userId,
         companyId: company.id,
-        email: req.user!.claims.email,
-        firstName: req.user!.claims.first_name,
-        lastName: req.user!.claims.last_name,
+        email: req.user!.email || '',
+        firstName: req.user!.user_metadata?.first_name || '',
+        lastName: req.user!.user_metadata?.last_name || '',
       });
 
       res.json(company);
@@ -58,7 +50,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Dashboard metrics
   app.get('/api/dashboard/metrics', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -76,7 +68,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Products
   app.get('/api/products', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -93,7 +85,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/products/low-stock', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -110,7 +102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/products', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -129,7 +121,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/products/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -152,7 +144,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/products/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -170,7 +162,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Customers
   app.get('/api/customers', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -187,7 +179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/customers', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -206,7 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Invoices
   app.get('/api/invoices', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -223,7 +215,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/invoices', isAuthenticated, async (req: AuthRequest, res) => {
     try {
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -254,7 +246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/invoices/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
@@ -277,7 +269,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/invoices/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user!.claims.sub;
+      const userId = req.user!.id;
       const user = await storage.getUser(userId);
       
       if (!user?.companyId) {
