@@ -90,7 +90,13 @@ export default function Subscribe() {
       return;
     }
 
-    // Create subscription as soon as the page loads
+    // Check if company already has an active subscription
+    if (user.company.subscriptionStatus === 'active') {
+      setLocation('/dashboard');
+      return;
+    }
+
+    // Create subscription only if not already subscribed
     apiRequest("POST", "/api/create-subscription", {})
       .then((res) => res.json())
       .then((data) => {

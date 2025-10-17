@@ -315,24 +315,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const company = userWithCompany.company;
 
-      // If subscription already exists, return existing client secret
+      // If subscription already exists and is active, reject the request
+      if (company.stripeSubscriptionId && company.subscriptionStatus === 'active') {
+        return res.status(400).json({ 
+          message: "Company already has an active subscription",
+          subscriptionStatus: company.subscriptionStatus 
+        });
+      }
+
+      // If subscription exists but payment is incomplete, return existing client secret
       if (company.stripeSubscriptionId) {
         const subscription = await stripe.subscriptions.retrieve(company.stripeSubscriptionId, {
           expand: ['latest_invoice.payment_intent'],
         });
-        const latestInvoice = subscription.latest_invoice;
         
-        if (latestInvoice && typeof latestInvoice === 'object') {
-          const stripeInvoice = latestInvoice as any;
-          if (stripeInvoice.payment_intent) {
-            const paymentIntent = typeof stripeInvoice.payment_intent === 'object'
-              ? stripeInvoice.payment_intent
-              : await stripe.paymentIntents.retrieve(stripeInvoice.payment_intent);
-            
-            return res.json({
-              subscriptionId: subscription.id,
-              clientSecret: paymentIntent.client_secret,
-            });
+        // Only return existing payment intent if subscription is not active
+        if (subscription.status !== 'active') {
+          const latestInvoice = subscription.latest_invoice;
+          
+          if (latestInvoice && typeof latestInvoice === 'object') {
+            const stripeInvoice = latestInvoice as any;
+            if (stripeInvoice.payment_intent) {
+              const paymentIntent = typeof stripeInvoice.payment_intent === 'object'
+                ? stripeInvoice.payment_intent
+                : await stripe.paymentIntents.retrieve(stripeInvoice.payment_intent);
+              
+              return res.json({
+                subscriptionId: subscription.id,
+                clientSecret: paymentIntent.client_secret,
+              });
+            }
           }
         }
       }

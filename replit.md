@@ -6,6 +6,13 @@ A professional multi-tenant web application for managing invoices, inventory, cu
 
 ## Recent Changes (October 17, 2025)
 
+- **Stripe Subscription System**: Implemented full subscription billing for multi-tenant SaaS model
+  - Schema: Added subscription fields (stripeCustomerId, stripeSubscriptionId, subscriptionStatus, subscriptionPlan) to companies table
+  - Backend: Created `/api/create-subscription` and `/api/stripe-webhook` endpoints with proper signature verification
+  - Frontend: Built Subscribe page with Stripe Elements for payment processing, checking for existing subscriptions before creating new ones
+  - Settings: Added subscription status display showing plan type and status badges with upgrade button
+  - Security: Backend rejects duplicate subscription attempts for companies with active subscriptions
+  - Deployment: Created comprehensive VERCEL_DEPLOYMENT.md with all environment variables and setup instructions
 - **Migrated to Supabase Authentication**: Replaced Replit Auth with Supabase authentication system
   - Frontend: Created Supabase client, AuthProvider context, and custom Auth page with email/password login
   - Backend: Implemented JWT token verification middleware using Supabase
@@ -113,6 +120,14 @@ Preferred communication style: Simple, everyday language.
 - Connection via `DATABASE_URL` environment variable
 - WebSocket support for serverless connections
 - Session persistence using `connect-pg-simple`
+
+**Payment Processing**
+- Stripe for subscription billing and payment processing
+- Required environment variables: `VITE_STRIPE_PUBLIC_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`
+- Subscription-based SaaS model: Companies subscribe monthly to access the platform
+- Webhook handling for subscription lifecycle events (updates, deletions, payment success)
+- Frontend: Stripe Elements with React integration for payment forms
+- Backend: Signature verification for webhook security
 
 **UI Component Library**
 - shadcn/ui (Radix UI primitives)
