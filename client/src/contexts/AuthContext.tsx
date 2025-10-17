@@ -11,6 +11,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   hasCompany: boolean;
   signOut: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -79,6 +80,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
   }
 
+  async function refreshUser() {
+    if (session?.access_token) {
+      await fetchAppUser(session.access_token);
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -89,6 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!user,
         hasCompany: !!user?.companyId,
         signOut,
+        refreshUser,
       }}
     >
       {children}

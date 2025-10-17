@@ -3,15 +3,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function CompanySetup() {
   const [companyName, setCompanyName] = useState("");
   const [companyEmail, setCompanyEmail] = useState("");
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const { refreshUser } = useAuth();
 
   const createCompanyMutation = useMutation({
     mutationFn: async () => {
@@ -21,12 +22,13 @@ export default function CompanySetup() {
       });
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast({
         title: "Success",
         description: "Company created successfully",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      // Refresh user data to get the updated company information
+      await refreshUser();
     },
     onError: (error: Error) => {
       toast({
