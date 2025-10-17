@@ -24,11 +24,11 @@ interface LowStockTableProps {
 
 export default function LowStockTable({ products }: LowStockTableProps) {
   return (
-    <Card>
+    <Card className="shadow-sm">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-chart-3" />
-          <CardTitle className="text-lg">Low Stock Alerts</CardTitle>
+          <CardTitle className="text-lg font-semibold">Low Stock Alert</CardTitle>
         </div>
       </CardHeader>
       <CardContent>

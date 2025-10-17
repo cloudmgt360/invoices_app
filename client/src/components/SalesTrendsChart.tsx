@@ -22,10 +22,10 @@ export default function SalesTrendsChart({ data }: SalesTrendsChartProps) {
   };
 
   return (
-    <Card>
+    <Card className="shadow-sm">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <CardTitle className="text-lg">Sales & Profit Trends</CardTitle>
+          <CardTitle className="text-lg font-semibold">Sales & Profit Trends</CardTitle>
           <div className="flex gap-2">
             <Button 
               variant={timeRange === '7d' ? 'default' : 'outline'} 

@@ -35,9 +35,9 @@ export default function RecentTransactionsTable({ transactions }: RecentTransact
   };
 
   return (
-    <Card>
+    <Card className="shadow-sm">
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">Recent Transactions</CardTitle>
+        <CardTitle className="text-lg font-semibold">Recent Transactions</CardTitle>
       </CardHeader>
       <CardContent>
         <Table>

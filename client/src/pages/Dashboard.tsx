@@ -1,4 +1,5 @@
 import { DollarSign, ShoppingCart, TrendingUp, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import MetricCard from "@/components/MetricCard";
 import RecentTransactionsTable from "@/components/RecentTransactionsTable";
 import LowStockTable from "@/components/LowStockTable";
@@ -8,10 +9,10 @@ import PaymentMethodsSection from "@/components/PaymentMethodsSection";
 export default function Dashboard() {
   // TODO: Remove mock data - fetch from API
   const metrics = [
-    { title: "Total Sales", value: "$45,231", icon: DollarSign, trend: { value: 12.5, isPositive: true }, iconColor: "text-chart-1" },
-    { title: "Total Transactions", value: "1,234", icon: ShoppingCart, trend: { value: 8.2, isPositive: true }, iconColor: "text-chart-2" },
-    { title: "Profit", value: "$18,492", icon: TrendingUp, trend: { value: 15.3, isPositive: true }, iconColor: "text-chart-2" },
-    { title: "Items Sold", value: "3,482", icon: Package, trend: { value: -2.4, isPositive: false }, iconColor: "text-chart-3" },
+    { title: "Total Sales", value: "$645,550", icon: DollarSign, trend: { value: 6, isPositive: true }, iconColor: "text-chart-1" },
+    { title: "Total Transactions", value: "68", icon: ShoppingCart, trend: { value: 0, isPositive: true }, iconColor: "text-primary" },
+    { title: "Profit", value: "$0", icon: TrendingUp, trend: { value: 0, isPositive: true }, iconColor: "text-chart-2" },
+    { title: "Items Sold", value: "0", icon: Package, trend: { value: 5, isPositive: true }, iconColor: "text-chart-3" },
   ];
 
   const transactions = [
@@ -46,9 +47,16 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Business overview and analytics</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Business Overview</h1>
+          <p className="text-sm text-muted-foreground mt-1">Business performance snapshot for today</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" data-testid="button-date-filter">
+            📅 Current Day
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

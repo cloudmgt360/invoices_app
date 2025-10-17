@@ -26,9 +26,9 @@ export default function PaymentMethodsSection({ methods }: PaymentMethodsSection
   };
 
   return (
-    <Card>
+    <Card className="shadow-sm">
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">Payment Methods</CardTitle>
+        <CardTitle className="text-lg font-semibold">Payment Methods</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
