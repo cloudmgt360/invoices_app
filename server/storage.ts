@@ -44,8 +44,8 @@ export interface IStorage {
   getProducts(companyId: string): Promise<Product[]>;
   getLowStockProducts(companyId: string): Promise<Product[]>;
   createProduct(product: InsertProduct): Promise<Product>;
-  updateProduct(id: string, product: Partial<InsertProduct>): Promise<Product | undefined>;
-  deleteProduct(id: string): Promise<void>;
+  updateProduct(id: string, companyId: string, product: Partial<InsertProduct>): Promise<Product | undefined>;
+  deleteProduct(id: string, companyId: string): Promise<void>;
   
   // Customer operations
   getCustomers(companyId: string): Promise<Customer[]>;
@@ -53,17 +53,17 @@ export interface IStorage {
   
   // Invoice operations
   getInvoices(companyId: string): Promise<Invoice[]>;
-  getInvoice(id: string): Promise<Invoice | undefined>;
+  getInvoice(id: string, companyId: string): Promise<Invoice | undefined>;
   createInvoice(invoice: InsertInvoice, items: InsertInvoiceItem[]): Promise<Invoice>;
-  updateInvoice(id: string, invoice: Partial<InsertInvoice>): Promise<Invoice | undefined>;
-  deleteInvoice(id: string): Promise<void>;
+  updateInvoice(id: string, companyId: string, invoice: Partial<InsertInvoice>): Promise<Invoice | undefined>;
+  deleteInvoice(id: string, companyId: string): Promise<void>;
   
   // Quote operations
   getQuotes(companyId: string): Promise<Quote[]>;
-  getQuote(id: string): Promise<Quote | undefined>;
+  getQuote(id: string, companyId: string): Promise<Quote | undefined>;
   createQuote(quote: InsertQuote, items: InsertQuoteItem[]): Promise<Quote>;
-  updateQuote(id: string, quote: Partial<InsertQuote>): Promise<Quote | undefined>;
-  deleteQuote(id: string): Promise<void>;
+  updateQuote(id: string, companyId: string, quote: Partial<InsertQuote>): Promise<Quote | undefined>;
+  deleteQuote(id: string, companyId: string): Promise<void>;
   
   // Transaction operations
   getTransactions(companyId: string): Promise<Transaction[]>;
@@ -143,17 +143,17 @@ export class DatabaseStorage implements IStorage {
     return product;
   }
 
-  async updateProduct(id: string, productData: Partial<InsertProduct>): Promise<Product | undefined> {
+  async updateProduct(id: string, companyId: string, productData: Partial<InsertProduct>): Promise<Product | undefined> {
     const [product] = await db
       .update(products)
       .set(productData)
-      .where(eq(products.id, id))
+      .where(and(eq(products.id, id), eq(products.companyId, companyId)))
       .returning();
     return product;
   }
 
-  async deleteProduct(id: string): Promise<void> {
-    await db.delete(products).where(eq(products.id, id));
+  async deleteProduct(id: string, companyId: string): Promise<void> {
+    await db.delete(products).where(and(eq(products.id, id), eq(products.companyId, companyId)));
   }
 
   // Customer operations
@@ -175,8 +175,8 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(invoices.createdAt));
   }
 
-  async getInvoice(id: string): Promise<Invoice | undefined> {
-    const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id));
+  async getInvoice(id: string, companyId: string): Promise<Invoice | undefined> {
+    const [invoice] = await db.select().from(invoices).where(and(eq(invoices.id, id), eq(invoices.companyId, companyId)));
     return invoice;
   }
 
@@ -192,17 +192,17 @@ export class DatabaseStorage implements IStorage {
     return invoice;
   }
 
-  async updateInvoice(id: string, invoiceData: Partial<InsertInvoice>): Promise<Invoice | undefined> {
+  async updateInvoice(id: string, companyId: string, invoiceData: Partial<InsertInvoice>): Promise<Invoice | undefined> {
     const [invoice] = await db
       .update(invoices)
       .set({ ...invoiceData, updatedAt: new Date() })
-      .where(eq(invoices.id, id))
+      .where(and(eq(invoices.id, id), eq(invoices.companyId, companyId)))
       .returning();
     return invoice;
   }
 
-  async deleteInvoice(id: string): Promise<void> {
-    await db.delete(invoices).where(eq(invoices.id, id));
+  async deleteInvoice(id: string, companyId: string): Promise<void> {
+    await db.delete(invoices).where(and(eq(invoices.id, id), eq(invoices.companyId, companyId)));
   }
 
   // Quote operations
@@ -214,8 +214,8 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(quotes.createdAt));
   }
 
-  async getQuote(id: string): Promise<Quote | undefined> {
-    const [quote] = await db.select().from(quotes).where(eq(quotes.id, id));
+  async getQuote(id: string, companyId: string): Promise<Quote | undefined> {
+    const [quote] = await db.select().from(quotes).where(and(eq(quotes.id, id), eq(quotes.companyId, companyId)));
     return quote;
   }
 
@@ -231,17 +231,17 @@ export class DatabaseStorage implements IStorage {
     return quote;
   }
 
-  async updateQuote(id: string, quoteData: Partial<InsertQuote>): Promise<Quote | undefined> {
+  async updateQuote(id: string, companyId: string, quoteData: Partial<InsertQuote>): Promise<Quote | undefined> {
     const [quote] = await db
       .update(quotes)
       .set({ ...quoteData, updatedAt: new Date() })
-      .where(eq(quotes.id, id))
+      .where(and(eq(quotes.id, id), eq(quotes.companyId, companyId)))
       .returning();
     return quote;
   }
 
-  async deleteQuote(id: string): Promise<void> {
-    await db.delete(quotes).where(eq(quotes.id, id));
+  async deleteQuote(id: string, companyId: string): Promise<void> {
+    await db.delete(quotes).where(and(eq(quotes.id, id), eq(quotes.companyId, companyId)));
   }
 
   // Transaction operations

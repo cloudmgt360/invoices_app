@@ -129,7 +129,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/products/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      const product = await storage.updateProduct(id, req.body);
+      const userId = req.user!.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.companyId) {
+        return res.status(400).json({ message: "User not associated with a company" });
+      }
+
+      const product = await storage.updateProduct(id, user.companyId, req.body);
       
       if (!product) {
         return res.status(404).json({ message: "Product not found" });
@@ -145,7 +152,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/products/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      await storage.deleteProduct(id);
+      const userId = req.user!.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.companyId) {
+        return res.status(400).json({ message: "User not associated with a company" });
+      }
+
+      await storage.deleteProduct(id, user.companyId);
       res.json({ success: true });
     } catch (error) {
       console.error("Error deleting product:", error);
@@ -231,7 +245,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/invoices/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      const invoice = await storage.updateInvoice(id, req.body);
+      const userId = req.user!.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.companyId) {
+        return res.status(400).json({ message: "User not associated with a company" });
+      }
+
+      const invoice = await storage.updateInvoice(id, user.companyId, req.body);
       
       if (!invoice) {
         return res.status(404).json({ message: "Invoice not found" });
@@ -247,7 +268,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/invoices/:id', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      await storage.deleteInvoice(id);
+      const userId = req.user!.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.companyId) {
+        return res.status(400).json({ message: "User not associated with a company" });
+      }
+
+      await storage.deleteInvoice(id, user.companyId);
       res.json({ success: true });
     } catch (error) {
       console.error("Error deleting invoice:", error);

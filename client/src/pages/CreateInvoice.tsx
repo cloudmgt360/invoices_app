@@ -303,7 +303,7 @@ export default function CreateInvoice() {
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="discount">Discount ($)</Label>
+                  <Label htmlFor="discount">Discount Amount ($)</Label>
                   <Input 
                     id="discount"
                     type="number"
@@ -321,7 +321,7 @@ export default function CreateInvoice() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="tax">Tax ($)</Label>
+                  <Label htmlFor="tax">Tax Amount ($)</Label>
                   <Input 
                     id="tax"
                     type="number"
