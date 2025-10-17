@@ -15,15 +15,10 @@ export default function CompanySetup() {
 
   const createCompanyMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch("/api/companies", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: companyName, email: companyEmail }),
+      const response = await apiRequest("POST", "/api/companies", {
+        name: companyName,
+        email: companyEmail,
       });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create company");
-      }
       return response.json();
     },
     onSuccess: () => {
