@@ -58,13 +58,6 @@ export interface IStorage {
   updateInvoice(id: string, companyId: string, invoice: Partial<InsertInvoice>): Promise<Invoice | undefined>;
   deleteInvoice(id: string, companyId: string): Promise<void>;
   
-  // Quote operations
-  getQuotes(companyId: string): Promise<Quote[]>;
-  getQuote(id: string, companyId: string): Promise<Quote | undefined>;
-  createQuote(quote: InsertQuote, items: InsertQuoteItem[]): Promise<Quote>;
-  updateQuote(id: string, companyId: string, quote: Partial<InsertQuote>): Promise<Quote | undefined>;
-  deleteQuote(id: string, companyId: string): Promise<void>;
-  
   // Transaction operations
   getTransactions(companyId: string): Promise<Transaction[]>;
   createTransaction(transaction: InsertTransaction): Promise<Transaction>;
@@ -203,45 +196,6 @@ export class DatabaseStorage implements IStorage {
 
   async deleteInvoice(id: string, companyId: string): Promise<void> {
     await db.delete(invoices).where(and(eq(invoices.id, id), eq(invoices.companyId, companyId)));
-  }
-
-  // Quote operations
-  async getQuotes(companyId: string): Promise<Quote[]> {
-    return db
-      .select()
-      .from(quotes)
-      .where(eq(quotes.companyId, companyId))
-      .orderBy(desc(quotes.createdAt));
-  }
-
-  async getQuote(id: string, companyId: string): Promise<Quote | undefined> {
-    const [quote] = await db.select().from(quotes).where(and(eq(quotes.id, id), eq(quotes.companyId, companyId)));
-    return quote;
-  }
-
-  async createQuote(quoteData: InsertQuote, items: InsertQuoteItem[]): Promise<Quote> {
-    const [quote] = await db.insert(quotes).values(quoteData).returning();
-    
-    if (items.length > 0) {
-      await db.insert(quoteItems).values(
-        items.map(item => ({ ...item, quoteId: quote.id }))
-      );
-    }
-    
-    return quote;
-  }
-
-  async updateQuote(id: string, companyId: string, quoteData: Partial<InsertQuote>): Promise<Quote | undefined> {
-    const [quote] = await db
-      .update(quotes)
-      .set({ ...quoteData, updatedAt: new Date() })
-      .where(and(eq(quotes.id, id), eq(quotes.companyId, companyId)))
-      .returning();
-    return quote;
-  }
-
-  async deleteQuote(id: string, companyId: string): Promise<void> {
-    await db.delete(quotes).where(and(eq(quotes.id, id), eq(quotes.companyId, companyId)));
   }
 
   // Transaction operations

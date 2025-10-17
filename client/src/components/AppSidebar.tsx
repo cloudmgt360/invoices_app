@@ -24,7 +24,6 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 const menuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Invoices", url: "/invoices", icon: FileText },
-  { title: "Quotes", url: "/quotes", icon: FileCheck },
   { title: "Products", url: "/products", icon: Package },
   { title: "Transactions", url: "/transactions", icon: CreditCard },
   { title: "Customers", url: "/customers", icon: Users, adminOnly: true },

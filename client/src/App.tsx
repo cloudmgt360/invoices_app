@@ -51,7 +51,6 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/invoices" component={Invoices} />
       <Route path="/invoices/create" component={CreateInvoice} />
-      <Route path="/quotes" component={Dashboard} />
       <Route path="/products" component={Products} />
       <Route path="/transactions" component={Dashboard} />
       <Route path="/customers" component={Customers} />
