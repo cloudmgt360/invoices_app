@@ -231,6 +231,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { items, ...invoiceData } = req.body;
+      
+      // Convert date strings to Date objects
+      if (invoiceData.invoiceDate && typeof invoiceData.invoiceDate === 'string') {
+        invoiceData.invoiceDate = new Date(invoiceData.invoiceDate);
+      }
+      if (invoiceData.dueDate && typeof invoiceData.dueDate === 'string') {
+        invoiceData.dueDate = new Date(invoiceData.dueDate);
+      }
+      
       const invoice = await storage.createInvoice(
         { ...invoiceData, companyId: user.companyId },
         items || []
