@@ -17,6 +17,7 @@ import Invoices from "@/pages/Invoices";
 import CreateInvoice from "@/pages/CreateInvoice";
 import Products from "@/pages/Products";
 import Customers from "@/pages/Customers";
+import Settings from "@/pages/Settings";
 import NotFound from "@/pages/not-found";
 import { Bell, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,9 +53,8 @@ function Router() {
       <Route path="/invoices" component={Invoices} />
       <Route path="/invoices/create" component={CreateInvoice} />
       <Route path="/products" component={Products} />
-      <Route path="/transactions" component={Dashboard} />
       <Route path="/customers" component={Customers} />
-      <Route path="/settings" component={Dashboard} />
+      <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -117,20 +117,3 @@ export const invoiceItems = pgTable("invoice_items", {
 export const insertInvoiceItemSchema = createInsertSchema(invoiceItems).omit({ id: true });
 export type InsertInvoiceItem = z.infer<typeof insertInvoiceItemSchema>;
 export type InvoiceItem = typeof invoiceItems.$inferSelect;
-
-// Transactions
-export const transactions = pgTable("transactions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  companyId: varchar("company_id").notNull().references(() => companies.id, { onDelete: 'cascade' }),
-  invoiceId: varchar("invoice_id").references(() => invoices.id, { onDelete: 'set null' }),
-  customerId: varchar("customer_id").references(() => customers.id, { onDelete: 'set null' }),
-  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
-  paymentMethod: paymentMethodEnum("payment_method").notNull(),
-  status: transactionStatusEnum("status").notNull().default('completed'),
-  transactionDate: timestamp("transaction_date").defaultNow().notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export const insertTransactionSchema = createInsertSchema(transactions).omit({ id: true, createdAt: true });
-export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
-export type Transaction = typeof transactions.$inferSelect;

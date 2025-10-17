@@ -6,7 +6,6 @@ import {
   products,
   customers,
   invoices,
-  transactions,
   invoiceItems,
   type User,
   type UpsertUser,
@@ -18,8 +17,6 @@ import {
   type InsertCustomer,
   type Invoice,
   type InsertInvoice,
-  type Transaction,
-  type InsertTransaction,
   type InvoiceItem,
   type InsertInvoiceItem,
 } from "@shared/schema";
@@ -51,10 +48,6 @@ export interface IStorage {
   createInvoice(invoice: InsertInvoice, items: InsertInvoiceItem[]): Promise<Invoice>;
   updateInvoice(id: string, companyId: string, invoice: Partial<InsertInvoice>): Promise<Invoice | undefined>;
   deleteInvoice(id: string, companyId: string): Promise<void>;
-  
-  // Transaction operations
-  getTransactions(companyId: string): Promise<Transaction[]>;
-  createTransaction(transaction: InsertTransaction): Promise<Transaction>;
   
   // Dashboard metrics
   getDashboardMetrics(companyId: string): Promise<any>;
@@ -192,20 +185,6 @@ export class DatabaseStorage implements IStorage {
     await db.delete(invoices).where(and(eq(invoices.id, id), eq(invoices.companyId, companyId)));
   }
 
-  // Transaction operations
-  async getTransactions(companyId: string): Promise<Transaction[]> {
-    return db
-      .select()
-      .from(transactions)
-      .where(eq(transactions.companyId, companyId))
-      .orderBy(desc(transactions.transactionDate));
-  }
-
-  async createTransaction(transactionData: InsertTransaction): Promise<Transaction> {
-    const [transaction] = await db.insert(transactions).values(transactionData).returning();
-    return transaction;
-  }
-
   // Dashboard metrics
   async getDashboardMetrics(companyId: string): Promise<any> {
     // Get total sales
@@ -214,11 +193,11 @@ export class DatabaseStorage implements IStorage {
       .from(invoices)
       .where(and(eq(invoices.companyId, companyId), eq(invoices.status, 'paid')));
 
-    // Get total transactions count
-    const [transactionsResult] = await db
+    // Get total invoices count
+    const [invoicesResult] = await db
       .select({ count: sql<number>`COUNT(*)` })
-      .from(transactions)
-      .where(eq(transactions.companyId, companyId));
+      .from(invoices)
+      .where(eq(invoices.companyId, companyId));
 
     // Get profit (sum of paid invoices minus costs - simplified)
     const [profitResult] = await db
@@ -235,7 +214,7 @@ export class DatabaseStorage implements IStorage {
 
     return {
       totalSales: Number(salesResult.total),
-      totalTransactions: Number(transactionsResult.count),
+      totalInvoices: Number(invoicesResult.count),
       profit: Number(profitResult.total),
       itemsSold: Number(itemsResult.count),
     };

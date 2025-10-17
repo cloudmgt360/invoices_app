@@ -1,22 +1,16 @@
-import { DollarSign, ShoppingCart, TrendingUp, Package } from "lucide-react";
+import { DollarSign, ShoppingCart, TrendingUp, Package, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import MetricCard from "@/components/MetricCard";
-import RecentTransactionsTable from "@/components/RecentTransactionsTable";
 import LowStockTable from "@/components/LowStockTable";
 import SalesTrendsChart from "@/components/SalesTrendsChart";
 import PaymentMethodsSection from "@/components/PaymentMethodsSection";
-import type { Transaction, Product } from "@shared/schema";
-import { format } from "date-fns";
+import type { Product } from "@shared/schema";
 
 export default function Dashboard() {
   const { data: metricsData, isLoading: metricsLoading } = useQuery({
     queryKey: ["/api/dashboard/metrics"],
-  });
-
-  const { data: transactions = [], isLoading: transactionsLoading } = useQuery<Transaction[]>({
-    queryKey: ["/api/transactions"],
   });
 
   const { data: lowStockProducts = [], isLoading: lowStockLoading } = useQuery<Product[]>({
@@ -29,19 +23,10 @@ export default function Dashboard() {
 
   const metrics = metricsData ? [
     { title: "Total Sales", value: formatCurrency((metricsData as any).totalSales || 0), icon: DollarSign, trend: { value: 0, isPositive: true }, iconColor: "text-chart-1" },
-    { title: "Total Transactions", value: ((metricsData as any).totalTransactions || 0).toString(), icon: ShoppingCart, trend: { value: 0, isPositive: true }, iconColor: "text-primary" },
+    { title: "Total Invoices", value: ((metricsData as any).totalInvoices || 0).toString(), icon: ShoppingCart, trend: { value: 0, isPositive: true }, iconColor: "text-primary" },
     { title: "Profit", value: formatCurrency((metricsData as any).profit || 0), icon: TrendingUp, trend: { value: 0, isPositive: true }, iconColor: "text-chart-2" },
     { title: "Items Sold", value: ((metricsData as any).itemsSold || 0).toString(), icon: Package, trend: { value: 0, isPositive: true }, iconColor: "text-chart-3" },
   ] : [];
-
-  const formattedTransactions = transactions.slice(0, 5).map(t => ({
-    id: t.id,
-    customer: t.customerId || 'N/A',
-    amount: parseFloat(t.amount),
-    status: t.status === 'completed' ? 'paid' as const : 'pending' as const,
-    date: format(new Date(t.transactionDate), 'MMM dd, yyyy'),
-    invoiceNumber: t.invoiceId ? `INV-${t.invoiceId.slice(0, 6)}` : `TXN-${t.id.slice(0, 6)}`,
-  }));
 
   const chartData = [
     { date: 'Jan 1', sales: 0, profit: 0 },
@@ -62,7 +47,8 @@ export default function Dashboard() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" data-testid="button-date-filter">
-            📅 Current Day
+            <Calendar className="w-4 h-4 mr-2" />
+            Current Day
           </Button>
         </div>
       </div>
@@ -79,14 +65,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          {transactionsLoading ? (
-            <Skeleton className="h-96" />
-          ) : (
-            <RecentTransactionsTable transactions={formattedTransactions} />
-          )}
-        </div>
+      <div className="grid grid-cols-1 gap-6">
         <div>
           {lowStockLoading ? (
             <Skeleton className="h-96" />

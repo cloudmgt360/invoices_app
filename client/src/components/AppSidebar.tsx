@@ -25,7 +25,6 @@ const menuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Invoices", url: "/invoices", icon: FileText },
   { title: "Products", url: "/products", icon: Package },
-  { title: "Transactions", url: "/transactions", icon: CreditCard },
   { title: "Customers", url: "/customers", icon: Users, adminOnly: true },
   { title: "Settings", url: "/settings", icon: Settings },
 ];

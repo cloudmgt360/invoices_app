@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
-import { insertProductSchema, insertCustomerSchema, insertInvoiceSchema, insertQuoteSchema, insertTransactionSchema, insertCompanySchema } from "@shared/schema";
+import { insertProductSchema, insertCustomerSchema, insertInvoiceSchema, insertCompanySchema } from "@shared/schema";
 
 // Extend Express Request to include user
 interface AuthRequest extends Request {
@@ -289,42 +289,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting invoice:", error);
       res.status(500).json({ message: "Failed to delete invoice" });
-    }
-  });
-
-  // Transactions
-  app.get('/api/transactions', isAuthenticated, async (req: AuthRequest, res) => {
-    try {
-      const userId = req.user!.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.companyId) {
-        return res.status(400).json({ message: "User not associated with a company" });
-      }
-
-      const transactions = await storage.getTransactions(user.companyId);
-      res.json(transactions);
-    } catch (error) {
-      console.error("Error fetching transactions:", error);
-      res.status(500).json({ message: "Failed to fetch transactions" });
-    }
-  });
-
-  app.post('/api/transactions', isAuthenticated, async (req: AuthRequest, res) => {
-    try {
-      const userId = req.user!.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user?.companyId) {
-        return res.status(400).json({ message: "User not associated with a company" });
-      }
-
-      const transactionData = insertTransactionSchema.parse({ ...req.body, companyId: user.companyId });
-      const transaction = await storage.createTransaction(transactionData);
-      res.json(transaction);
-    } catch (error: any) {
-      console.error("Error creating transaction:", error);
-      res.status(400).json({ message: error.message || "Failed to create transaction" });
     }
   });
 
