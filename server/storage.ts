@@ -30,6 +30,15 @@ export interface IStorage {
   // Company operations
   createCompany(company: InsertCompany): Promise<Company>;
   getCompany(id: string): Promise<Company | undefined>;
+  updateCompanySubscription(
+    companyId: string, 
+    data: { 
+      stripeCustomerId?: string;
+      stripeSubscriptionId?: string;
+      subscriptionStatus?: string;
+      subscriptionPlan?: string;
+    }
+  ): Promise<Company | undefined>;
   
   // Product operations
   getProducts(companyId: string): Promise<Product[]>;
@@ -98,6 +107,23 @@ export class DatabaseStorage implements IStorage {
 
   async getCompany(id: string): Promise<Company | undefined> {
     const [company] = await db.select().from(companies).where(eq(companies.id, id));
+    return company;
+  }
+
+  async updateCompanySubscription(
+    companyId: string,
+    data: {
+      stripeCustomerId?: string;
+      stripeSubscriptionId?: string;
+      subscriptionStatus?: string;
+      subscriptionPlan?: string;
+    }
+  ): Promise<Company | undefined> {
+    const [company] = await db
+      .update(companies)
+      .set(data)
+      .where(eq(companies.id, companyId))
+      .returning();
     return company;
   }
 

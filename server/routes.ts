@@ -4,6 +4,12 @@ import { storage } from "./storage";
 import { isAuthenticated, type AuthRequest } from "./supabaseAuth";
 import { z } from "zod";
 import { insertProductSchema, insertCustomerSchema, insertInvoiceSchema, insertCompanySchema } from "@shared/schema";
+import Stripe from "stripe";
+
+// Initialize Stripe (will use test keys for development)
+const stripe = process.env.STRIPE_SECRET_KEY 
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-09-30.clover" })
+  : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -290,6 +296,148 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting invoice:", error);
       res.status(500).json({ message: "Failed to delete invoice" });
+    }
+  });
+
+  // Stripe subscription routes (from javascript_stripe blueprint)
+  app.post('/api/create-subscription', isAuthenticated, async (req: AuthRequest, res) => {
+    if (!stripe) {
+      return res.status(500).json({ message: "Stripe is not configured" });
+    }
+
+    try {
+      const userId = req.user!.id;
+      const userWithCompany = await storage.getUserWithCompany(userId);
+      
+      if (!userWithCompany?.company) {
+        return res.status(400).json({ message: "User must create a company first" });
+      }
+
+      const company = userWithCompany.company;
+
+      // If subscription already exists, return existing client secret
+      if (company.stripeSubscriptionId) {
+        const subscription = await stripe.subscriptions.retrieve(company.stripeSubscriptionId, {
+          expand: ['latest_invoice.payment_intent'],
+        });
+        const latestInvoice = subscription.latest_invoice;
+        
+        if (latestInvoice && typeof latestInvoice === 'object') {
+          const stripeInvoice = latestInvoice as any;
+          if (stripeInvoice.payment_intent) {
+            const paymentIntent = typeof stripeInvoice.payment_intent === 'object'
+              ? stripeInvoice.payment_intent
+              : await stripe.paymentIntents.retrieve(stripeInvoice.payment_intent);
+            
+            return res.json({
+              subscriptionId: subscription.id,
+              clientSecret: paymentIntent.client_secret,
+            });
+          }
+        }
+      }
+
+      // Create Stripe customer if not exists
+      let stripeCustomerId = company.stripeCustomerId;
+      if (!stripeCustomerId) {
+        const customer = await stripe.customers.create({
+          email: company.email,
+          name: company.name,
+          metadata: {
+            companyId: company.id,
+          },
+        });
+        stripeCustomerId = customer.id;
+        await storage.updateCompanySubscription(company.id, { stripeCustomerId });
+      }
+
+      // Create subscription
+      const priceId = process.env.STRIPE_PRICE_ID || 'price_1234'; // Set in Vercel env
+      const subscription = await stripe.subscriptions.create({
+        customer: stripeCustomerId,
+        items: [{ price: priceId }],
+        payment_behavior: 'default_incomplete',
+        payment_settings: { save_default_payment_method: 'on_subscription' },
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      // Update company with subscription info
+      await storage.updateCompanySubscription(company.id, {
+        stripeSubscriptionId: subscription.id,
+        subscriptionStatus: subscription.status,
+      });
+
+      const latestInvoice = subscription.latest_invoice;
+      let clientSecret = null;
+      if (latestInvoice && typeof latestInvoice === 'object') {
+        const stripeInvoice = latestInvoice as any;
+        if (stripeInvoice.payment_intent && typeof stripeInvoice.payment_intent === 'object') {
+          clientSecret = stripeInvoice.payment_intent.client_secret;
+        }
+      }
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret,
+      });
+    } catch (error: any) {
+      console.error("Error creating subscription:", error);
+      res.status(400).json({ message: error.message || "Failed to create subscription" });
+    }
+  });
+
+  // Stripe webhook handler
+  app.post('/api/stripe-webhook', async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ message: "Stripe is not configured" });
+    }
+
+    const sig = req.headers['stripe-signature'];
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+    if (!sig || !webhookSecret) {
+      return res.status(400).send('Webhook signature or secret missing');
+    }
+
+    try {
+      const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+
+      switch (event.type) {
+        case 'customer.subscription.updated':
+        case 'customer.subscription.deleted': {
+          const subscription = event.data.object as Stripe.Subscription;
+          const companyId = subscription.metadata?.companyId;
+          
+          if (companyId) {
+            await storage.updateCompanySubscription(companyId, {
+              subscriptionStatus: subscription.status,
+            });
+          }
+          break;
+        }
+        case 'invoice.payment_succeeded': {
+          const stripeInvoice = event.data.object as any;
+          const sub = stripeInvoice.subscription;
+          const subscriptionId = typeof sub === 'string' ? sub : sub?.id;
+          
+          if (subscriptionId) {
+            const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+            const companyId = subscription.metadata?.companyId;
+            
+            if (companyId) {
+              await storage.updateCompanySubscription(companyId, {
+                subscriptionStatus: 'active',
+              });
+            }
+          }
+          break;
+        }
+      }
+
+      res.json({ received: true });
+    } catch (error: any) {
+      console.error("Webhook error:", error);
+      res.status(400).send(`Webhook Error: ${error.message}`);
     }
   });
 
