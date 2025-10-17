@@ -46,8 +46,8 @@ export default function AppSidebar() {
             <FileText className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
-            <p className="font-bold text-base">Retail<span className="text-destructive">doo</span></p>
-            <p className="text-xs text-sidebar-foreground/70">POS | Point of Sale</p>
+            <p className="font-bold text-base">INVOICE & QUOTES</p>
+            <p className="text-xs text-sidebar-foreground/70">Business Suite</p>
           </div>
         </div>
       </SidebarHeader>
