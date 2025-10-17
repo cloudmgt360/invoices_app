@@ -33,7 +33,7 @@ export default function Auth() {
           description: 'Logged in successfully',
         });
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -41,15 +41,24 @@ export default function Auth() {
               first_name: firstName,
               last_name: lastName,
             },
+            emailRedirectTo: window.location.origin,
           },
         });
 
         if (error) throw error;
 
-        toast({
-          title: 'Success',
-          description: 'Account created! Please check your email to verify your account.',
-        });
+        // Check if email confirmation is required
+        if (data?.user && !data?.session) {
+          toast({
+            title: 'Check your email',
+            description: 'We sent you a confirmation link. Please check your email to verify your account.',
+          });
+        } else if (data?.session) {
+          toast({
+            title: 'Success',
+            description: 'Account created successfully!',
+          });
+        }
       }
     } catch (error: any) {
       toast({
