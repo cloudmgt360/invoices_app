@@ -118,42 +118,6 @@ export const insertInvoiceItemSchema = createInsertSchema(invoiceItems).omit({ i
 export type InsertInvoiceItem = z.infer<typeof insertInvoiceItemSchema>;
 export type InvoiceItem = typeof invoiceItems.$inferSelect;
 
-// Quotes
-export const quotes = pgTable("quotes", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  companyId: varchar("company_id").notNull().references(() => companies.id, { onDelete: 'cascade' }),
-  customerId: varchar("customer_id").notNull().references(() => customers.id, { onDelete: 'cascade' }),
-  quoteNumber: text("quote_number").notNull(),
-  status: invoiceStatusEnum("status").notNull().default('draft'),
-  subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
-  discount: decimal("discount", { precision: 10, scale: 2 }).notNull().default('0'),
-  tax: decimal("tax", { precision: 10, scale: 2 }).notNull().default('0'),
-  total: decimal("total", { precision: 10, scale: 2 }).notNull(),
-  quoteDate: timestamp("quote_date").notNull(),
-  expiryDate: timestamp("expiry_date"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-export const insertQuoteSchema = createInsertSchema(quotes).omit({ id: true, createdAt: true, updatedAt: true });
-export type InsertQuote = z.infer<typeof insertQuoteSchema>;
-export type Quote = typeof quotes.$inferSelect;
-
-// Quote Line Items
-export const quoteItems = pgTable("quote_items", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  quoteId: varchar("quote_id").notNull().references(() => quotes.id, { onDelete: 'cascade' }),
-  productId: varchar("product_id").references(() => products.id, { onDelete: 'set null' }),
-  description: text("description").notNull(),
-  quantity: integer("quantity").notNull(),
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
-  total: decimal("total", { precision: 10, scale: 2 }).notNull(),
-});
-
-export const insertQuoteItemSchema = createInsertSchema(quoteItems).omit({ id: true });
-export type InsertQuoteItem = z.infer<typeof insertQuoteItemSchema>;
-export type QuoteItem = typeof quoteItems.$inferSelect;
-
 // Transactions
 export const transactions = pgTable("transactions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

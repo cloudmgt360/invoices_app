@@ -6,10 +6,8 @@ import {
   products,
   customers,
   invoices,
-  quotes,
   transactions,
   invoiceItems,
-  quoteItems,
   type User,
   type UpsertUser,
   type Company,
@@ -20,14 +18,10 @@ import {
   type InsertCustomer,
   type Invoice,
   type InsertInvoice,
-  type Quote,
-  type InsertQuote,
   type Transaction,
   type InsertTransaction,
   type InvoiceItem,
   type InsertInvoiceItem,
-  type QuoteItem,
-  type InsertQuoteItem,
 } from "@shared/schema";
 
 export interface IStorage {
