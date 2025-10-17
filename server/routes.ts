@@ -10,10 +10,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: AuthRequest, res) => {
     try {
       const userId = req.user!.id;
-      const userWithCompany = await storage.getUserWithCompany(userId);
+      let userWithCompany = await storage.getUserWithCompany(userId);
       
+      // If user doesn't exist in our database, create them from Supabase metadata
       if (!userWithCompany) {
-        return res.status(404).json({ message: "User not found" });
+        await storage.upsertUser({
+          id: userId,
+          companyId: null,
+          email: req.user!.email || '',
+          firstName: req.user!.user_metadata?.first_name || '',
+          lastName: req.user!.user_metadata?.last_name || '',
+        });
+        
+        userWithCompany = await storage.getUserWithCompany(userId);
       }
 
       res.json(userWithCompany);
