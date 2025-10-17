@@ -1,0 +1,79 @@
+Build a multi-tenant web application in Node.js + React (or Next.js) where users can create and manage invoices and quotes using predefined templates. The app should support multiple tenants, meaning each company/user has its own isolated data. Follow these requirements:
+
+1. Authentication & Multi-Tenant Setup
+
+Users can sign up, log in, and manage their company profile.
+
+Each company account is isolated; users cannot see data from other companies.
+
+Include role-based access: Admin and Staff.
+
+2. Dashboard Layout & UI
+
+Use the UI layout from the uploaded image:
+
+Sidebar on the left with menu items.
+
+Top header with search bar, user info, and logout button.
+
+Main dashboard showing:
+
+Business Overview: Total Sales, Total Transactions, Profit, Items Sold.
+
+Recent Transactions table.
+
+Low Stock Alert table.
+
+Sales & Profit Trends chart.
+
+Payment Methods section.
+
+Colors, fonts, and card layout should match the screenshot (dark blue background for main panel, white cards, sidebar with icons).
+
+3. Invoice & Quote Management
+
+Users can create invoices and quotes:
+
+Use templates that can be customized (customer name, items, quantity, price, discounts, taxes).
+
+Option to save as draft or finalize.
+
+View, edit, and delete invoices and quotes.
+
+Export as PDF or print.
+
+4. Products & Inventory
+
+Users can add and manage products with:
+
+Name, SKU, price, stock quantity, and category.
+
+Track stock levels and show low stock alerts.
+
+5. Sales & Transactions
+
+Users can record transactions (payment type, amount, customer).
+
+Show recent transactions in a table on the dashboard.
+
+Include charts for sales & profit trends.
+
+6. Tech Stack & Features
+
+Frontend: React or Next.js with TailwindCSS for styling.
+
+Backend: Node.js + Express or Firebase for real-time database.
+
+Database: PostgreSQL, MySQL, or Firebase Firestore.
+
+Multi-Tenant Architecture: Each company's data stored separately (database schema per tenant or collection per company).
+
+PDF Generation: Use libraries like jspdf or pdfkit for invoices/quotes.
+
+7. Extra Features
+
+Search bar for customers, invoices, and products.
+
+Role-based menu visibility (Admins can manage employees, Staff cannot).
+
+Responsive design for desktop and tablets.
