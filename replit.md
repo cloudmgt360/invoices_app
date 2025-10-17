@@ -1,8 +1,21 @@
-# Multi-Tenant Invoice & Quote Management System
+# Multi-Tenant Invoice Management System
 
 ## Overview
 
-A professional multi-tenant web application for managing invoices, quotes, inventory, and business analytics. Built with React frontend and Express backend, using PostgreSQL with Drizzle ORM for data persistence. The system provides complete tenant isolation, role-based access control, and comprehensive business dashboards for tracking sales, profits, inventory, and transactions.
+A professional multi-tenant web application for managing invoices, inventory, customers, and business analytics. Built with React frontend and Express backend, using PostgreSQL with Drizzle ORM for data persistence. The system provides complete tenant isolation, role-based access control, and comprehensive business dashboards for tracking sales, profits, and inventory.
+
+## Recent Changes (October 17, 2025)
+
+- **Removed Quotes Feature**: Completely removed quote functionality including sidebar navigation, routes, API endpoints, database tables, and storage methods
+- **Removed Transactions Feature**: Completely removed transaction tracking including sidebar navigation, routes, API endpoints, database tables, and storage methods
+- **Settings Page**: Implemented Settings page showing company information (name, currency) and user profile details
+- **Dashboard Updates**: Updated dashboard metrics to show "Total Invoices" count instead of transactions; removed transaction table display
+- **Code Quality**: Fixed all unused imports and replaced emoji with Calendar icon from lucide-react
+- **Database Schema**: Successfully updated schema with `db:push` after removing quotes and transactions tables
+
+## Application Name
+
+The application is branded as "INVOICE & QUOTES" (displayed in the sidebar).
 
 ## User Preferences
 
@@ -22,7 +35,7 @@ Preferred communication style: Simple, everyday language.
 - shadcn/ui components based on Radix UI primitives
 - Tailwind CSS for styling with custom design tokens
 - Dark mode as the primary theme with optional light mode support
-- Design system inspired by Linear/productivity tools emphasizing clarity over decoration
+- Design system: Dark navy sidebar (#0F1729), white content cards, Arial fonts
 - Custom color palette: Deep navy backgrounds (217 33% 17%) with white content cards for high contrast
 
 **State Management Strategy**
@@ -31,6 +44,13 @@ Preferred communication style: Simple, everyday language.
 - Theme state: React Context (ThemeProvider)
 - Authentication state: Query-based with `/api/auth/user` endpoint
 - No global client state management library (Redux/Zustand) - relies on React Query cache
+
+**Page Structure**
+- Dashboard: Business overview with metrics (Total Sales, Total Invoices, Profit, Items Sold), sales trends chart, payment methods, and low stock alerts
+- Products: Inventory management with product listing and creation
+- Customers: Customer management
+- Invoices: Invoice creation and management
+- Settings: Company settings and user profile information
 
 ### Backend Architecture
 
@@ -48,7 +68,7 @@ Preferred communication style: Simple, everyday language.
 - Role-based access control: `admin` and `staff` roles (enum-based)
 
 **API Structure**
-- Resource-based endpoints: `/api/companies`, `/api/products`, `/api/customers`, `/api/invoices`, `/api/quotes`, `/api/transactions`
+- Resource-based endpoints: `/api/companies`, `/api/products`, `/api/customers`, `/api/invoices`, `/api/dashboard/metrics`, `/api/dashboard/low-stock`, `/api/dashboard/sales-trends`
 - Authentication check via `isAuthenticated` middleware
 - Zod schema validation for all incoming data
 - Consistent JSON response format
@@ -63,9 +83,9 @@ Preferred communication style: Simple, everyday language.
 **Schema Design**
 - Multi-tenant architecture with `companies` as the tenant root
 - User authentication tied to Replit user IDs (sub from OIDC claims)
-- Core entities: `users`, `companies`, `products`, `customers`, `invoices`, `quotes`, `transactions`, `invoiceItems`, `quoteItems`
+- Core entities: `users`, `companies`, `products`, `customers`, `invoices`, `invoiceItems`
 - Session storage table for Replit Auth (`sessions` table with TTL)
-- Enums for constrained values: `user_role`, `invoice_status`, `transaction_status`, `payment_method`
+- Enums for constrained values: `user_role`, `invoice_status`, `payment_method`
 - Cascading deletes configured for tenant data isolation
 
 **Data Isolation Strategy**
@@ -104,3 +124,21 @@ Preferred communication style: Simple, everyday language.
 - Styling utilities: `clsx`, `tailwind-merge`, `class-variance-authority`
 - Session management: `express-session`, `connect-pg-simple`
 - Authentication: `passport`, `openid-client`
+
+## Important Implementation Notes
+
+**Invoice Discount/Tax Handling**
+- Discount and tax fields in invoices use absolute dollar amounts (not percentages)
+- Backend calculates final totals based on these absolute values
+
+**Dashboard Metrics**
+- Total Sales: Sum of all invoice totals
+- Total Invoices: Count of all invoices
+- Profit: Sum of all invoice totals (to be enhanced with cost tracking)
+- Items Sold: Count of all invoice items
+
+**Multi-Tenant Data Flow**
+1. User authenticates via Replit Auth
+2. User's company is determined from database lookup
+3. All queries automatically filter by user's `companyId`
+4. Storage layer enforces this isolation at the method level
