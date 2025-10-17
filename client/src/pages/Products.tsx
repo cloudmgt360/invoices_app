@@ -68,20 +68,12 @@ export default function Products() {
 
   const createProductMutation = useMutation({
     mutationFn: async (data: ProductFormData) => {
-      const response = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...data,
-          price: data.price,
-          stock: parseInt(data.stock),
-          reorderLevel: parseInt(data.reorderLevel),
-        }),
+      const response = await apiRequest("POST", "/api/products", {
+        ...data,
+        price: data.price,
+        stock: parseInt(data.stock),
+        reorderLevel: parseInt(data.reorderLevel),
       });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create product");
-      }
       return response.json();
     },
     onSuccess: () => {
@@ -98,20 +90,12 @@ export default function Products() {
 
   const updateProductMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<ProductFormData> }) => {
-      const response = await fetch(`/api/products/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...data,
-          price: data.price,
-          stock: data.stock ? parseInt(data.stock as string) : undefined,
-          reorderLevel: data.reorderLevel ? parseInt(data.reorderLevel as string) : undefined,
-        }),
+      const response = await apiRequest("PATCH", `/api/products/${id}`, {
+        ...data,
+        price: data.price,
+        stock: data.stock ? parseInt(data.stock as string) : undefined,
+        reorderLevel: data.reorderLevel ? parseInt(data.reorderLevel as string) : undefined,
       });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to update product");
-      }
       return response.json();
     },
     onSuccess: () => {
@@ -129,13 +113,7 @@ export default function Products() {
 
   const deleteProductMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/products/${id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to delete product");
-      }
+      const response = await apiRequest("DELETE", `/api/products/${id}`);
       return response.json();
     },
     onSuccess: () => {

@@ -13,7 +13,7 @@ import { Plus, Eye, Edit, Trash2, Download } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type Invoice } from "@shared/schema";
-import { queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,13 +27,7 @@ export default function Invoices() {
 
   const deleteInvoiceMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/invoices/${id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to delete invoice");
-      }
+      const response = await apiRequest("DELETE", `/api/invoices/${id}`);
       return response.json();
     },
     onSuccess: () => {

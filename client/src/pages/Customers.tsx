@@ -32,7 +32,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Plus, Edit, Trash2, Mail, Phone } from "lucide-react";
 import { insertCustomerSchema, type Customer } from "@shared/schema";
-import { queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -61,15 +61,7 @@ export default function Customers() {
 
   const createCustomerMutation = useMutation({
     mutationFn: async (data: CustomerFormData) => {
-      const response = await fetch("/api/customers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create customer");
-      }
+      const response = await apiRequest("POST", "/api/customers", data);
       return response.json();
     },
     onSuccess: () => {

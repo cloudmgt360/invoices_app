@@ -11,6 +11,7 @@ A professional multi-tenant web application for managing invoices, inventory, cu
   - Backend: Implemented JWT token verification middleware using Supabase
   - Removed all Replit Auth dependencies (passport, openid-client, sessions)
   - Updated all API endpoints to use Supabase user tokens
+  - **Critical Fix**: Updated all mutations in Products, Customers, Invoices, and CreateInvoice pages to use `apiRequest()` helper instead of raw `fetch()` to properly include Supabase JWT authentication tokens
 - **Removed Quotes Feature**: Completely removed quote functionality including sidebar navigation, routes, API endpoints, database tables, and storage methods
 - **Removed Transactions Feature**: Completely removed transaction tracking including sidebar navigation, routes, API endpoints, database tables, and storage methods
 - **Settings Page**: Implemented Settings page showing company information (name, currency) and user profile details

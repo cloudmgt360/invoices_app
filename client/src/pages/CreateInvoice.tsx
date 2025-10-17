@@ -22,7 +22,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { type Customer, type Product } from "@shared/schema";
-import { queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 interface LineItem {
@@ -80,17 +80,7 @@ export default function CreateInvoice() {
         })),
       };
 
-      const response = await fetch("/api/invoices", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(invoiceData),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to create invoice");
-      }
-
+      const response = await apiRequest("POST", "/api/invoices", invoiceData);
       return response.json();
     },
     onSuccess: () => {
