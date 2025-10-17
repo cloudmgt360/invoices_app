@@ -12,6 +12,7 @@ import SearchBar from "@/components/SearchBar";
 import AlertBanner from "@/components/AlertBanner";
 import Auth from "@/pages/Auth";
 import CompanySetup from "@/pages/CompanySetup";
+import Subscribe from "@/pages/Subscribe";
 import Dashboard from "@/pages/Dashboard";
 import Invoices from "@/pages/Invoices";
 import CreateInvoice from "@/pages/CreateInvoice";
@@ -50,6 +51,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/subscribe" component={Subscribe} />
       <Route path="/invoices" component={Invoices} />
       <Route path="/invoices/create" component={CreateInvoice} />
       <Route path="/products" component={Products} />
