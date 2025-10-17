@@ -6,6 +6,11 @@ A professional multi-tenant web application for managing invoices, inventory, cu
 
 ## Recent Changes (October 17, 2025)
 
+- **Migrated to Supabase Authentication**: Replaced Replit Auth with Supabase authentication system
+  - Frontend: Created Supabase client, AuthProvider context, and custom Auth page with email/password login
+  - Backend: Implemented JWT token verification middleware using Supabase
+  - Removed all Replit Auth dependencies (passport, openid-client, sessions)
+  - Updated all API endpoints to use Supabase user tokens
 - **Removed Quotes Feature**: Completely removed quote functionality including sidebar navigation, routes, API endpoints, database tables, and storage methods
 - **Removed Transactions Feature**: Completely removed transaction tracking including sidebar navigation, routes, API endpoints, database tables, and storage methods
 - **Settings Page**: Implemented Settings page showing company information (name, currency) and user profile details
@@ -61,9 +66,9 @@ Preferred communication style: Simple, everyday language.
 - Error handling middleware for consistent error responses
 
 **Authentication & Authorization**
-- Replit Auth (OpenID Connect) for user authentication
-- Session-based authentication using `express-session` with PostgreSQL session store
-- Passport.js with OpenID Client strategy
+- Supabase Auth for user authentication (email/password, OAuth providers)
+- JWT token-based authentication with Bearer tokens
+- Token verification on backend using Supabase client
 - Multi-tenant isolation enforced at the database query level via `companyId`
 - Role-based access control: `admin` and `staff` roles (enum-based)
 
@@ -96,10 +101,11 @@ Preferred communication style: Simple, everyday language.
 ### External Dependencies
 
 **Authentication Service**
-- Replit Auth (OpenID Connect provider)
-- Issuer URL: `https://replit.com/oidc` (configurable via `ISSUER_URL`)
-- Required environment variables: `REPL_ID`, `SESSION_SECRET`, `REPLIT_DOMAINS`
-- Session TTL: 7 days
+- Supabase Auth for authentication and user management
+- Required environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- JWT token-based authentication
+- Frontend: Supabase client with React Context (AuthProvider)
+- Backend: JWT verification middleware
 
 **Database Service**
 - Neon PostgreSQL (serverless)
@@ -122,8 +128,7 @@ Preferred communication style: Simple, everyday language.
 - Form handling: `react-hook-form` with `@hookform/resolvers` for Zod integration
 - Validation: `zod` with `drizzle-zod` for schema generation
 - Styling utilities: `clsx`, `tailwind-merge`, `class-variance-authority`
-- Session management: `express-session`, `connect-pg-simple`
-- Authentication: `passport`, `openid-client`
+- Authentication: `@supabase/supabase-js` for both frontend and backend
 
 ## Important Implementation Notes
 
